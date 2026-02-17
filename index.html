@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Medium Calculator</title>
+    <style>
+        /* पूरे पेज की सेटिंग */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #e0e0e0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* कैलकुलेटर बॉडी - इसे छोटा और सुंदर बनाया गया है */
+        .calculator {
+            width: 90%;
+            max-width: 340px; /* चौड़ाई कम की गई है */
+            background-color: #1c1c1c;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+
+        /* डिस्प्ले स्क्रीन */
+        .display {
+            background-color: #fff; /* सफेद स्क्रीन ताकि सब दिखे */
+            padding: 15px;
+            text-align: right;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        /* छोटा इतिहास (सवाल) */
+        #history {
+            font-size: 0.9rem;
+            color: #757575;
+            margin-bottom: 5px;
+            height: 20px;
+        }
+
+        /* मुख्य टाइपिंग (अब मीडियम साइज़ में) */
+        #result {
+            font-size: 1.8rem; /* अक्षरों को मीडियम किया गया */
+            color: #000;
+            font-weight: 500;
+            word-wrap: break-word;
+            overflow: hidden;
+        }
+
+        /* बटनों का ग्रिड */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding: 15px;
+        }
+
+        button {
+            height: 60px; /* बटन की हाइट थोड़ी कम की गई */
+            border-radius: 12px;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #333;
+            color: white;
+            transition: background 0.2s;
+        }
+
+        button:active {
+            background-color: #555;
+            transform: scale(0.96);
+        }
+
+        /* ऑपरेटर और स्पेशल बटन */
+        .operator {
+            background-color: #444;
+            color: #ff9f0a;
+        }
+
+        .action {
+            background-color: #a5a5a5;
+            color: black;
+        }
+
+        .equal {
+            background-color: #ff9f0a;
+            color: white;
+            grid-column: span 1;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display">
+            <div id="history"></div>
+            <div id="result">0</div>
+        </div>
+        <div class="buttons">
+            <button class="action" onclick="clearAll()">AC</button>
+            <button class="action" onclick="backspace()">⌫</button>
+            <button class="operator" onclick="addToDisplay('%')">%</button>
+            <button class="operator" onclick="addToDisplay('/')">÷</button>
+
+            <button onclick="addToDisplay('7')">7</button>
+            <button onclick="addToDisplay('8')">8</button>
+            <button onclick="addToDisplay('9')">9</button>
+            <button class="operator" onclick="addToDisplay('*')">×</button>
+
+            <button onclick="addToDisplay('4')">4</button>
+            <button onclick="addToDisplay('5')">5</button>
+            <button onclick="addToDisplay('6')">6</button>
+            <button class="operator" onclick="addToDisplay('-')">−</button>
+
+            <button onclick="addToDisplay('1')">1</button>
+            <button onclick="addToDisplay('2')">2</button>
+            <button onclick="addToDisplay('3')">3</button>
+            <button class="operator" onclick="addToDisplay('+')">+</button>
+
+            <button onclick="addToDisplay('0')" class="zero">0</button>
+            <button onclick="addToDisplay('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let resultDiv = document.getElementById('result');
+        let historyDiv = document.getElementById('history');
+        let currentInput = "";
+
+        function addToDisplay(value) {
+            if (currentInput === "0" && !isNaN(value)) {
+                currentInput = value;
+            } else {
+                currentInput += value;
+            }
+            updateScreen();
+        }
+
+        function updateScreen() {
+            // ऑपरेटरों को सुंदर दिखाने के लिए
+            let displayValue = currentInput
+                .replace(/\*/g, ' × ')
+                .replace(/\//g, ' ÷ ');
+            resultDiv.innerText = displayValue || "0";
+        }
+
+        function clearAll() {
+            currentInput = "";
+            historyDiv.innerText = "";
+            resultDiv.innerText = "0";
+        }
+
+        function backspace() {
+            currentInput = currentInput.slice(0, -1);
+            updateScreen();
+        }
+
+        function calculate() {
+            try {
+                if (currentInput === "") return;
+                historyDiv.innerText = resultDiv.innerText + " =";
+                
+                // गणना करना
+                let result = eval(currentInput);
+                
+                // अगर रिजल्ट दशमलव में है तो उसे सीमित करना
+                if (result.toString().includes('.')) {
+                    result = parseFloat(result.toFixed(4));
+                }
+                
+                currentInput = result.toString();
+                resultDiv.innerText = currentInput;
+            } catch (error) {
+                resultDiv.innerText = "Error";
+                currentInput = "";
+            }
+        }
+    </script>
+</body>
+</html>
